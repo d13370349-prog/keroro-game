@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Keron星 藍星制空權爭奪戰：宇宙遠征篇</title>
+  <meta name="description" content="結合 SBS《The Boat》風格捲動敘事與 p5.js 直式捲軸空戰射擊的單頁互動網頁遊戲。" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- p5.js CDN (jsDelivr) -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="sketch.js" defer></script>
+</head>
+<body>
+  <!-- 全站固定宇宙背景層（純 CSS 漸層、星雲、閃爍星空與網點） -->
+  <div class="cosmic-backdrop" aria-hidden="true">
+    <div class="nebula nebula-a"></div>
+    <div class="nebula nebula-b"></div>
+    <div class="nebula nebula-c"></div>
+    <div class="star-layer stars-far"></div>
+    <div class="star-layer stars-mid"></div>
+    <div class="star-layer stars-near"></div>
+    <div class="halftone-overlay"></div>
+    <div class="vignette-overlay"></div>
+  </div>
+
+  <!-- 上方動態黃黑斜紋封鎖線（持續向左無限跑條 + 閃爍） -->
+  <div class="hazard-bar hazard-top" aria-hidden="true">
+    <div class="hazard-track hazard-track-yellow"></div>
+    <span class="hazard-label">CAUTION // KERON STAR EXPEDITION SECTOR-07 // BLUE STAR AIRSPACE</span>
+  </div>
+
+  <!-- 下方動態紅黑斜紋封鎖線（持續向右無限跑條 + 閃爍） -->
+  <div class="hazard-bar hazard-bottom" aria-hidden="true">
+    <div class="hazard-track hazard-track-red"></div>
+    <span class="hazard-label">WARNING // GIRORO FLEET DETECTED // COMBAT PROTOCOL ENGAGED</span>
+  </div>
+
+  <!-- 右上角固定音效開關（全站通用） -->
+  <button id="btn-mute" class="mute-fab" type="button" aria-label="切換音效靜音" title="音效開關">
+    <span class="mute-icon" id="mute-icon" aria-hidden="true">🔊</span>
+    <span class="mute-text" id="mute-text">SFX ON</span>
+  </button>
+
+  <!-- 右側固定垂直出擊進度條（序幕顯示，手機自動縮小靠邊） -->
+  <nav class="scroll-progress" id="scroll-progress" aria-label="章節出擊進度">
+    <div class="progress-rail">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <ul class="progress-nodes">
+      <li><a href="#chapter-1" class="progress-node is-active" data-target="chapter-1" aria-label="第一章：宇宙艦隊警報"><span>01</span></a></li>
+      <li><a href="#chapter-2" class="progress-node" data-target="chapter-2" aria-label="第二章：戰機出擊說明"><span>02</span></a></li>
+      <li><a href="#chapter-3" class="progress-node" data-target="chapter-3" aria-label="第三章：雙模式簡報與排行榜"><span>03</span></a></li>
+      <li><a href="#game-section" class="progress-node" data-target="game-section" aria-label="戰鬥宙域"><span>GO</span></a></li>
+    </ul>
+  </nav>
+
+  <!-- =================================================================
+       主內容容器：序幕 Scrollytelling + 無縫切換直式空戰遊戲
+       ================================================================= -->
+  <main id="app-main">
+    <!-- ==================== 序幕章節一：宇宙艦隊警報 ==================== -->
+    <section id="chapter-1" class="story-chapter chapter-hero" data-chapter="1">
+      <div class="parallax-deco deco-grid" data-speed="0.18" aria-hidden="true"></div>
+      <div class="parallax-deco deco-radar" data-speed="-0.14" aria-hidden="true">
+        <span class="radar-ring r1"></span>
+        <span class="radar-ring r2"></span>
+        <span class="radar-ring r3"></span>
+        <span class="radar-sweep"></span>
+      </div>
+      <div class="parallax-deco deco-streaks" data-speed="0.28" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="chapter-inner reveal-block" data-speed="0.06">
+        <div class="alert-pill">
+          <span class="alert-dot" aria-hidden="true"></span>
+          <span>EMERGENCY TRANSMISSION // 星曆 2026</span>
+        </div>
+
+        <p class="eyebrow-tag">KERON ARMY SPECIAL AIRBORNE DIVISION</p>
+
+        <h1 class="hero-title">
+          <span class="title-sub-top">Keron星</span>
+          <span class="title-main">藍星制空權爭奪戰</span>
+          <span class="title-episode">宇宙遠征篇</span>
+        </h1>
+
+        <p class="chapter-lead">
+          藍星軌道偵測到高能量赤紅旗艦反應。前哨防線已被偵察機編隊突破，<br class="desktop-br" />
+          Keron 旗艦機即刻解除甲板封鎖，奉命奪回深空制空權！
+        </p>
+
+        <div class="hero-telemetry" role="list" aria-label="戰況遙測資訊">
+          <div class="telemetry-item" role="listitem">
+            <span class="tel-label">THREAT LEVEL</span>
+            <span class="tel-val val-danger">OMEGA</span>
+          </div>
+          <div class="telemetry-item" role="listitem">
+            <span class="tel-label">SECTOR</span>
+            <span class="tel-val">SOL-03 ORBIT</span>
+          </div>
+          <div class="telemetry-item" role="listitem">
+            <span class="tel-label">FLAGSHIP</span>
+            <span class="tel-val val-gold">KERON-01</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#chapter-2" class="btn-outline-tech">檢視出擊簡報</a>
+          <button type="button" class="btn-primary-launch" data-launch="story">直接出擊</button>
+        </div>
+
+        <a href="#chapter-2" class="scroll-cue" aria-label="向下捲動進入第二章">
+          <span class="scroll-cue-text">SCROLL TO DEPLOY</span>
+          <span class="scroll-cue-arrow" aria-hidden="true"></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== 序幕章節二：Keron 戰機出擊說明 ==================== -->
+    <section id="chapter-2" class="story-chapter chapter-briefing" data-chapter="2">
+      <div class="parallax-deco deco-blueprint-lines" data-speed="-0.12" aria-hidden="true"></div>
+      <div class="parallax-deco deco-diamond-left" data-speed="0.22" aria-hidden="true"></div>
+      <div class="parallax-deco deco-diamond-right" data-speed="-0.2" aria-hidden="true"></div>
+
+      <div class="chapter-inner reveal-block" data-speed="0.04">
+        <div class="chapter-kicker">
+          <span class="kicker-num">CHAPTER 02</span>
+          <span class="kicker-line"></span>
+          <span>PILOT BRIEFING</span>
+        </div>
+
+        <h2 class="chapter-title">Keron 旗艦機出擊說明</h2>
+        <p class="chapter-lead">
+          駕駛雙色裝甲複合三角翼旗艦，閃避敵方彈幕並善用衝刺無敵幀與黃金 Keron 之星強化火力。
+        </p>
+
+        <!-- 純 CSS 幾何機體徽章 + 操控教學卡片 -->
+        <div class="briefing-grid">
+          <article class="glass-card control-card">
+            <div class="card-badge">DESKTOP / 電腦端操作</div>
+            <ul class="key-list">
+              <li>
+                <span class="key-caps"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span>
+                <span class="key-desc">精準飛行移動（亦支援滑鼠拖曳）</span>
+              </li>
+              <li>
+                <span class="key-caps"><kbd>Space</kbd></span>
+                <span class="key-desc">雙聯裝雷射連發射擊（按住連發）</span>
+              </li>
+              <li>
+                <span class="key-caps"><kbd>Q</kbd> / <kbd>Shift</kbd></span>
+                <span class="key-desc">高速衝刺＋殘影無敵（冷卻 2.5 秒）</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="glass-card control-card">
+            <div class="card-badge badge-cyan">TOUCH / 手機觸控操作</div>
+            <ul class="key-list">
+              <li>
+                <span class="key-caps"><kbd>拖曳</kbd></span>
+                <span class="key-desc">滑動螢幕任意處精準操控戰機並自動連射</span>
+              </li>
+              <li>
+                <span class="key-caps"><kbd>DASH</kbd></span>
+                <span class="key-desc">右下角圓形衝刺鈕即時觸發閃避無敵</span>
+              </li>
+              <li>
+                <span class="key-caps"><kbd>★</kbd></span>
+                <span class="key-desc">拾取黃金 Keron 之星：+20 HP 與 6 秒三向砲</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- 敵機威脅圖鑑（純 CSS 向量幾何剪影） -->
+        <div class="enemy-dossier" aria-label="敵軍威脅編隊">
+          <div class="dossier-item">
+            <div class="css-emblem emblem-scout" aria-hidden="true"><span></span></div>
+            <h3>偵察無人機</h3>
+            <p>流線飛翼＋獨眼紅感測器</p>
+          </div>
+          <div class="dossier-item">
+            <div class="css-emblem emblem-weaver" aria-hidden="true"><span></span></div>
+            <h3>高速擺動機</h3>
+            <p>前掠翼洋紅光條＋殘影突進</p>
+          </div>
+          <div class="dossier-item">
+            <div class="css-emblem emblem-heavy" aria-hidden="true"><span></span></div>
+            <h3>重型砲台機</h3>
+            <p>六角重裝甲＋三向電漿扇射</p>
+          </div>
+          <div class="dossier-item dossier-boss">
+            <div class="css-emblem emblem-boss" aria-hidden="true"><span></span></div>
+            <h3>Giroro 紅魔旗艦</h3>
+            <p>旋轉能量核＋浮遊砲多階段彈幕</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 序幕章節三：雙模式簡報與排行榜預覽 ==================== -->
+    <section id="chapter-3" class="story-chapter chapter-modes" data-chapter="3">
+      <div class="parallax-deco deco-grid-subtle" data-speed="0.16" aria-hidden="true"></div>
+      <div class="parallax-deco deco-orb-gold" data-speed="-0.18" aria-hidden="true"></div>
+
+      <div class="chapter-inner reveal-block" data-speed="0.03">
+        <div class="chapter-kicker">
+          <span class="kicker-num">CHAPTER 03</span>
+          <span class="kicker-line"></span>
+          <span>MISSION SELECT &amp; RANKING</span>
+        </div>
+
+        <h2 class="chapter-title">雙模式簡報與王牌排行榜</h2>
+        <p class="chapter-lead">
+          選擇劇情闖關擊潰紅魔旗艦，或在無盡挑戰模式中突破波次極限、留下你的王牌代號。
+        </p>
+
+        <div class="modes-layout">
+          <!-- 劇情模式卡片 -->
+          <article class="glass-card mode-card mode-story">
+            <div class="mode-tag">MODE 01 // CAMPAIGN</div>
+            <h3 class="mode-name">劇情闖關模式</h3>
+            <p class="mode-desc">
+              五道高強度關卡循序展開：前哨偵察、高速擺動與隕石帶、重型砲台三向彈幕、精英護衛艦隊，最終迎戰 <strong>Giroro 紅魔旗艦</strong>。
+            </p>
+            <ul class="mode-meta">
+              <li>5 大關卡進度與過關回血</li>
+              <li>Boss 多階段變色核心與連鎖爆破</li>
+              <li>支援鍵盤 / 滑鼠 / 觸控全操作</li>
+            </ul>
+            <button type="button" class="btn-mode btn-mode-story" data-launch="story">
+              啟動劇情闖關（5 關卡）
+            </button>
+          </article>
+
+          <!-- 無盡模式卡片 -->
+          <article class="glass-card mode-card mode-endless">
+            <div class="mode-tag tag-danger">MODE 02 // SURVIVAL</div>
+            <h3 class="mode-name">無盡挑戰模式</h3>
+            <p class="mode-desc">
+              敵軍生成隨波次（Wave）不斷加速，高頻混入重型機、隕石與強化版精英小 Boss。Wave 3 起黃金 Keron 之星掉落率小幅提升！
+            </p>
+            <ul class="mode-meta">
+              <li>無限波次強度遞增＋精英小 Boss</li>
+              <li>結算登記玩家名稱（最多 12 字）</li>
+              <li>本機 localStorage 前 10 名永久保存</li>
+            </ul>
+            <button type="button" class="btn-mode btn-mode-endless" data-launch="endless">
+              挑戰無盡模式（登錄排行）
+            </button>
+          </article>
+        </div>
+
+        <!-- 序幕排行榜預覽 -->
+        <div class="glass-card leaderboard-card prologue-lb-card">
+          <div class="lb-header">
+            <div>
+              <span class="lb-kicker">LOCAL ARCHIVE // TOP 10</span>
+              <h3 class="lb-title">無盡遠征王牌排行榜</h3>
+            </div>
+            <span class="lb-badge">AUTO SAVED</span>
+          </div>
+          <div class="lb-table-wrap">
+            <table class="lb-table" aria-label="序幕無盡模式排行榜">
+              <thead>
+                <tr>
+                  <th scope="col">名次</th>
+                  <th scope="col">玩家名稱</th>
+                  <th scope="col">分數</th>
+                  <th scope="col">波次</th>
+                </tr>
+              </thead>
+              <tbody id="prologue-leaderboard-body">
+                <!-- 由 script.js 動態填入 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 無縫切換：p5.js 直式捲軸空戰射擊 ==================== -->
+    <section id="game-section" class="game-section" aria-label="直式捲軸空戰射擊遊戲區">
+      <div class="game-shell">
+        <!-- 電腦端左側軍事 HUD -->
+        <aside class="hud-panel hud-left" aria-label="戰機狀態面板">
+          <div class="hud-block">
+            <div class="hud-label">OPERATION MODE</div>
+            <div class="hud-value hud-mode" id="hud-mode-desktop">STANDBY</div>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label" id="hud-stage-label-desktop">STAGE / WAVE</div>
+            <div class="hud-value hud-accent" id="hud-stage-desktop">--</div>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label-row">
+              <span class="hud-label">HULL INTEGRITY</span>
+              <span class="hud-hp-num" id="hud-hp-num-desktop">100 / 100</span>
+            </div>
+            <div class="hp-bar-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hud-hp-role-desktop">
+              <div class="hp-bar-fill" id="hud-hp-fill-desktop"></div>
+            </div>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label">SCORE</div>
+            <div class="hud-value hud-score" id="hud-score-desktop">000000</div>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label-row">
+              <span class="hud-label">DASH SYSTEM</span>
+              <span class="hud-mini-state" id="hud-dash-text-desktop">READY</span>
+            </div>
+            <div class="gauge-outer">
+              <div class="gauge-fill gauge-dash" id="hud-dash-fill-desktop"></div>
+            </div>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label-row">
+              <span class="hud-label">★ 3-WAY CANNON</span>
+              <span class="hud-mini-state" id="hud-buff-text-desktop">OFF</span>
+            </div>
+            <div class="gauge-outer">
+              <div class="gauge-fill gauge-buff" id="hud-buff-fill-desktop"></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 中央 p5.js 遊戲畫布容器 -->
+        <div class="game-stage-wrap" id="game-stage-wrap">
+          <!-- 手機端精簡半透明頂部狀態列 -->
+          <header class="mobile-hud" id="mobile-hud" aria-label="手機版戰鬥狀態列">
+            <div class="mhud-item mhud-stage">
+              <span class="mhud-label">STAGE</span>
+              <span class="mhud-val" id="hud-stage-mobile">--</span>
+            </div>
+            <div class="mhud-hp-wrap">
+              <div class="mhud-label-row">
+                <span class="mhud-label">HP</span>
+                <span class="mhud-hp-num" id="hud-hp-num-mobile">100</span>
+              </div>
+              <div class="hp-bar-outer hp-bar-compact">
+                <div class="hp-bar-fill" id="hud-hp-fill-mobile"></div>
+              </div>
+            </div>
+            <div class="mhud-item mhud-score">
+              <span class="mhud-label">SCORE</span>
+              <span class="mhud-val" id="hud-score-mobile">0</span>
+            </div>
+            <button type="button" class="mhud-mute-btn" id="btn-mute-mobile" aria-label="切換靜音">🔊</button>
+          </header>
+
+          <!-- p5.js 畫布掛載點（禁止預設觸控捲動與文字選取） -->
+          <div id="p5-canvas-container" class="p5-canvas-container" aria-label="空戰射擊畫布"></div>
+
+          <!-- 手機 / 觸控右下角 DASH 圓形按鈕（最小 56x56） -->
+          <button type="button" id="btn-touch-dash" class="touch-dash-btn" aria-label="衝刺閃避">
+            <span class="dash-ring" id="touch-dash-ring" aria-hidden="true"></span>
+            <span class="dash-inner">
+              <strong>DASH</strong>
+              <small id="touch-dash-cd">READY</small>
+            </span>
+          </button>
+
+          <!-- 遊戲區開場疊層（待機 / 模式切換） -->
+          <div class="canvas-overlay" id="start-overlay">
+            <div class="overlay-card">
+              <p class="overlay-kicker">AIRSPACE READY</p>
+              <h2 class="overlay-title">Keron 遠征戰區</h2>
+              <p class="overlay-sub">選擇任務模式立即升空作戰</p>
+              <div class="overlay-actions">
+                <button type="button" class="btn-mode btn-mode-story" data-launch="story">
+                  劇情闖關模式（5 關卡）
+                </button>
+                <button type="button" class="btn-mode btn-mode-endless" data-launch="endless">
+                  無盡挑戰模式（排行榜）
+                </button>
+              </div>
+              <button type="button" class="btn-text-back" id="btn-back-prologue-start">
+                ↑ 返回序幕簡報
+              </button>
+            </div>
+          </div>
+
+          <!-- 結算 / 通關 / 失敗疊層 -->
+          <div class="canvas-overlay hidden" id="result-overlay" role="dialog" aria-modal="true" aria-labelledby="result-title">
+            <div class="overlay-card result-card">
+              <p class="overlay-kicker" id="result-kicker">MISSION REPORT</p>
+              <h2 class="overlay-title" id="result-title">GAME OVER</h2>
+              <p class="overlay-sub" id="result-subtitle">艦體能量耗盡，戰機緊急脫離宙域。</p>
+
+              <div class="result-stats">
+                <div class="stat-pill">
+                  <span class="stat-label">FINAL SCORE</span>
+                  <span class="stat-val" id="result-score">0</span>
+                </div>
+                <div class="stat-pill">
+                  <span class="stat-label" id="result-progress-label">STAGE / WAVE</span>
+                  <span class="stat-val" id="result-progress">1</span>
+                </div>
+              </div>
+
+              <!-- 無盡模式專用：登記名字與排行榜 -->
+              <div class="endless-submit-zone hidden" id="endless-submit-zone">
+                <form id="score-submit-form" class="score-form" novalidate>
+                  <label for="player-name-input" class="form-label">輸入玩家名稱（最多 12 字）</label>
+                  <div class="form-row">
+                    <input
+                      type="text"
+                      id="player-name-input"
+                      name="playerName"
+                      maxlength="12"
+                      autocomplete="nickname"
+                      placeholder="例如：Keroro"
+                      inputmode="text"
+                    />
+                    <button type="submit" id="btn-submit-score" class="btn-submit-score">登記戰績</button>
+                  </div>
+                  <p class="form-feedback" id="form-feedback" aria-live="polite"></p>
+                </form>
+
+                <div class="result-lb-wrap">
+                  <div class="lb-table-wrap lb-table-compact">
+                    <table class="lb-table" aria-label="結算無盡模式排行榜">
+                      <thead>
+                        <tr>
+                          <th scope="col">名次</th>
+                          <th scope="col">玩家名稱</th>
+                          <th scope="col">分數</th>
+                          <th scope="col">波次</th>
+                        </tr>
+                      </thead>
+                      <tbody id="result-leaderboard-body">
+                        <!-- 由 script.js 動態填入 -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="overlay-actions result-actions">
+                <button type="button" class="btn-mode btn-mode-story" id="btn-retry-mode">
+                  再次挑戰
+                </button>
+                <button type="button" class="btn-mode btn-mode-endless" id="btn-switch-mode">
+                  切換另一模式
+                </button>
+              </div>
+              <button type="button" class="btn-text-back" id="btn-back-prologue-result">
+                ↑ 返回序幕與簡報
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 電腦端右側軍事 HUD -->
+        <aside class="hud-panel hud-right" aria-label="戰術操作與指令面板">
+          <div class="hud-block">
+            <div class="hud-label">TACTICAL CONTROLS</div>
+            <ul class="hud-key-list">
+              <li><kbd>WASD</kbd> / <kbd>↑↓←→</kbd><span>移動戰機</span></li>
+              <li><kbd>Space</kbd><span>連發射擊</span></li>
+              <li><kbd>Q</kbd> / <kbd>Shift</kbd><span>衝刺無敵</span></li>
+              <li><kbd>滑鼠拖曳</kbd><span>移動＋自動射擊</span></li>
+            </ul>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label">MISSION INTEL</div>
+            <p class="hud-intel" id="hud-intel-desktop">
+              待機中：請選擇劇情闖關或無盡挑戰模式開始作戰。
+            </p>
+          </div>
+
+          <div class="hud-block">
+            <div class="hud-label">KILLS / COMBO</div>
+            <div class="hud-value hud-subval" id="hud-kills-desktop">0 / x1</div>
+          </div>
+
+          <div class="hud-block hud-actions-stack">
+            <button type="button" class="btn-hud-ctrl" id="btn-hud-restart">重新開始</button>
+            <button type="button" class="btn-hud-ctrl btn-hud-ghost" id="btn-hud-prologue">返回序幕</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
